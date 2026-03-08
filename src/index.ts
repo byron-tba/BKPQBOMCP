@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createServer } from "node:http";
 import { QuickbooksMCPServer } from "./server/qbo-mcp-server.js";
-// import { ListInvoicesTool } from "./tools/list-invoices.tool.js";
-// import { CreateCustomerTool } from "./tools/create-customer.tool.js";
 import { CreateInvoiceTool } from "./tools/create-invoice.tool.js";
 import { RegisterTool } from "./helpers/register-tool.js";
 import { ReadInvoiceTool } from "./tools/read-invoice.tool.js";
@@ -16,8 +15,6 @@ import { ReadItemTool } from "./tools/read-item.tool.js";
 import { SearchItemsTool } from "./tools/search-items.tool.js";
 import { CreateItemTool } from "./tools/create-item.tool.js";
 import { UpdateItemTool } from "./tools/update-item.tool.js";
-// import { ListAccountsTool } from "./tools/list-accounts.tool.js";
-// import { UpdateCustomerTool } from "./tools/update-customer.tool.js";
 import { CreateCustomerTool } from "./tools/create-customer.tool.js";
 import { GetCustomerTool } from "./tools/get-customer.tool.js";
 import { UpdateCustomerTool } from "./tools/update-customer.tool.js";
@@ -38,125 +35,119 @@ import { DeleteVendorTool } from "./tools/delete-vendor.tool.js";
 import { GetVendorTool } from "./tools/get-vendor.tool.js";
 import { SearchBillsTool } from "./tools/search-bills.tool.js";
 import { SearchVendorsTool } from "./tools/search-vendors.tool.js";
-
-// Employee tools
 import { CreateEmployeeTool } from "./tools/create-employee.tool.js";
 import { GetEmployeeTool } from "./tools/get-employee.tool.js";
 import { UpdateEmployeeTool } from "./tools/update-employee.tool.js";
 import { SearchEmployeesTool } from "./tools/search-employees.tool.js";
-
-// Journal Entry tools
 import { CreateJournalEntryTool } from "./tools/create-journal-entry.tool.js";
 import { GetJournalEntryTool } from "./tools/get-journal-entry.tool.js";
 import { UpdateJournalEntryTool } from "./tools/update-journal-entry.tool.js";
 import { DeleteJournalEntryTool } from "./tools/delete-journal-entry.tool.js";
 import { SearchJournalEntriesTool } from "./tools/search-journal-entries.tool.js";
-
-// Bill Payment tools
 import { CreateBillPaymentTool } from "./tools/create-bill-payment.tool.js";
 import { GetBillPaymentTool } from "./tools/get-bill-payment.tool.js";
 import { UpdateBillPaymentTool } from "./tools/update-bill-payment.tool.js";
 import { DeleteBillPaymentTool } from "./tools/delete-bill-payment.tool.js";
 import { SearchBillPaymentsTool } from "./tools/search-bill-payments.tool.js";
-
-// Purchase tools
 import { CreatePurchaseTool } from "./tools/create-purchase.tool.js";
 import { GetPurchaseTool } from "./tools/get-purchase.tool.js";
 import { UpdatePurchaseTool } from "./tools/update-purchase.tool.js";
 import { DeletePurchaseTool } from "./tools/delete-purchase.tool.js";
 import { SearchPurchasesTool } from "./tools/search-purchases.tool.js";
 
+const startHealthServer = () => {
+  const portRaw = process.env.PORT;
+  if (!portRaw) {
+    return;
+  }
+
+  const port = Number(portRaw);
+  if (!Number.isFinite(port) || port <= 0) {
+    console.error(`Ignoring invalid PORT value: ${portRaw}`);
+    return;
+  }
+
+  const healthServer = createServer((req, res) => {
+    if (req.url === "/" || req.url === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: "ok" }));
+      return;
+    }
+
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "not_found" }));
+  });
+
+  healthServer.listen(port, () => {
+    console.error(`Health endpoint listening on port ${port}`);
+  });
+};
+
 const main = async () => {
-  // Create an MCP server
   const server = QuickbooksMCPServer.GetServer();
-  // Add tools for customers
+  startHealthServer();
+
   RegisterTool(server, CreateCustomerTool);
   RegisterTool(server, GetCustomerTool);
   RegisterTool(server, UpdateCustomerTool);
   RegisterTool(server, DeleteCustomerTool);
   RegisterTool(server, SearchCustomersTool);
-  // Add tools for estimates
+
   RegisterTool(server, CreateEstimateTool);
   RegisterTool(server, GetEstimateTool);
   RegisterTool(server, UpdateEstimateTool);
   RegisterTool(server, DeleteEstimateTool);
   RegisterTool(server, SearchEstimatesTool);
-  
-  // Add tools for bills
+
   RegisterTool(server, CreateBillTool);
   RegisterTool(server, UpdateBillTool);
   RegisterTool(server, DeleteBillTool);
   RegisterTool(server, GetBillTool);
   RegisterTool(server, SearchBillsTool);
 
-
-  // Add tool to read a single invoice
   RegisterTool(server, ReadInvoiceTool);
-
-  // Add tool to search invoices
   RegisterTool(server, SearchInvoicesTool);
-
-  // Add tool to create invoice
   RegisterTool(server, CreateInvoiceTool);
-
-  // Add tool to update invoice
   RegisterTool(server, UpdateInvoiceTool);
 
-  // Chart of accounts tools
   RegisterTool(server, CreateAccountTool);
   RegisterTool(server, UpdateAccountTool);
   RegisterTool(server, SearchAccountsTool);
 
-  // Add tool to read item
   RegisterTool(server, ReadItemTool);
   RegisterTool(server, SearchItemsTool);
   RegisterTool(server, CreateItemTool);
   RegisterTool(server, UpdateItemTool);
 
-  // // Add a tool to create a customer
-  // RegisterTool(server, CreateCustomerTool);
-
-  // // Add tool to list accounts
-  // RegisterTool(server, ListAccountsTool);
-
-  // // Add tool to update a customer
-  // RegisterTool(server, UpdateCustomerTool);
-
-  // Add tools for vendors
   RegisterTool(server, CreateVendorTool);
   RegisterTool(server, UpdateVendorTool);
   RegisterTool(server, DeleteVendorTool);
   RegisterTool(server, GetVendorTool);
   RegisterTool(server, SearchVendorsTool);
 
-  // Add tools for employees
   RegisterTool(server, CreateEmployeeTool);
   RegisterTool(server, GetEmployeeTool);
   RegisterTool(server, UpdateEmployeeTool);
   RegisterTool(server, SearchEmployeesTool);
 
-  // Add tools for journal entries
   RegisterTool(server, CreateJournalEntryTool);
   RegisterTool(server, GetJournalEntryTool);
   RegisterTool(server, UpdateJournalEntryTool);
   RegisterTool(server, DeleteJournalEntryTool);
   RegisterTool(server, SearchJournalEntriesTool);
 
-  // Add tools for bill payments
   RegisterTool(server, CreateBillPaymentTool);
   RegisterTool(server, GetBillPaymentTool);
   RegisterTool(server, UpdateBillPaymentTool);
   RegisterTool(server, DeleteBillPaymentTool);
   RegisterTool(server, SearchBillPaymentsTool);
 
-  // Add tools for purchases
   RegisterTool(server, CreatePurchaseTool);
   RegisterTool(server, GetPurchaseTool);
   RegisterTool(server, UpdatePurchaseTool);
   RegisterTool(server, DeletePurchaseTool);
   RegisterTool(server, SearchPurchasesTool);
 
-  // Start receiving messages on stdin and sending messages on stdout
   const transport = new StdioServerTransport();
   await server.connect(transport);
 };

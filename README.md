@@ -75,3 +75,25 @@ If you see an error message like "QuickBooks not connected", make sure to:
 1. Check that your `.env` file contains all required variables
 2. Verify that your tokens are valid and not expired
 
+
+## Railway Deployment
+
+This server uses MCP over `stdio`. Railway can host it, but the public URL is only a health endpoint unless you add an HTTP MCP transport.
+
+Set these Railway variables:
+
+- `QUICKBOOKS_CLIENT_ID`
+- `QUICKBOOKS_CLIENT_SECRET`
+- `QUICKBOOKS_ENVIRONMENT` (`sandbox` or `production`)
+- `QUICKBOOKS_REFRESH_TOKEN`
+- `QUICKBOOKS_REALM_ID`
+- `DISABLE_INTERACTIVE_OAUTH=true`
+
+Optional:
+
+- `QUICKBOOKS_REDIRECT_URI` for local OAuth runs
+- `QUICKBOOKS_OAUTH_CALLBACK_PORT` for local OAuth callback listener
+
+After deploy, verify health:
+
+- `GET /health` should return `{ "status": "ok" }`
